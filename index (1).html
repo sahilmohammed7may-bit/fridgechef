@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SmartFridge Chef</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="light-mode">
+
+<!-- ===================== SPLASH SCREEN ===================== -->
+<div id="splash-screen" class="screen active">
+  <div class="splash-content">
+    <div class="splash-logo">
+      <div class="logo-icon">
+        <i class="fa-solid fa-kitchen-set"></i>
+      </div>
+      <h1 class="app-title">SmartFridge<br/><span>Chef</span></h1>
+    </div>
+    <p class="splash-tagline">Turn your fridge into gourmet meals</p>
+    <div class="splash-loader">
+      <div class="loader-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HOME SCREEN ===================== -->
+<div id="home-screen" class="screen">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-sm"><i class="fa-solid fa-kitchen-set"></i></div>
+      <span class="header-title">SmartFridge Chef</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="dark-mode-toggle" title="Toggle dark mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="icon-btn" id="saved-recipes-btn" title="Saved recipes">
+        <i class="fa-solid fa-bookmark"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="home-hero">
+    <div class="hero-text">
+      <h2>What's in your fridge?</h2>
+      <p>Scan your fridge and discover amazing recipes you can make right now!</p>
+    </div>
+    <div class="hero-illustration">
+      <div class="fridge-icon-big"><i class="fa-solid fa-refrigerator"></i></div>
+    </div>
+  </div>
+
+  <div class="home-actions">
+    <button class="primary-btn scan-btn" id="scan-fridge-btn">
+      <i class="fa-solid fa-camera"></i>
+      <span>Scan My Fridge</span>
+    </button>
+    <button class="secondary-btn" id="manual-entry-btn">
+      <i class="fa-solid fa-list"></i>
+      <span>Enter Ingredients Manually</span>
+    </button>
+  </div>
+
+  <div class="pantry-preview" id="pantry-preview" style="display:none;">
+    <div class="section-header">
+      <h3>Current Pantry</h3>
+      <button class="link-btn" id="edit-pantry-btn">Edit</button>
+    </div>
+    <div class="ingredient-chips" id="pantry-chips"></div>
+    <button class="primary-btn" id="find-recipes-home-btn">
+      <i class="fa-solid fa-utensils"></i>
+      <span>Find Recipes</span>
+    </button>
+  </div>
+
+  <div class="quick-tips">
+    <h3>Quick Tips</h3>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <i class="fa-solid fa-camera-retro"></i>
+        <p>Scan your fridge for instant ingredient detection</p>
+      </div>
+      <div class="tip-card">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <p>AI detects ingredients automatically from photos</p>
+      </div>
+      <div class="tip-card">
+        <i class="fa-solid fa-heart"></i>
+        <p>Save your favorite recipes for later</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CAMERA SCREEN ===================== -->
+<div id="camera-screen" class="screen">
+  <div class="camera-container">
+    <div class="camera-header">
+      <button class="back-btn" id="camera-back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+      <span>Scan Fridge</span>
+      <div></div>
+    </div>
+    <div class="camera-viewport">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <canvas id="camera-canvas" style="display:none;"></canvas>
+      <div class="camera-overlay">
+        <div class="scan-frame">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div class="scan-line"></div>
+        </div>
+        <p class="camera-hint">Point camera at the inside of your fridge</p>
+      </div>
+      <div class="camera-preview-container" id="camera-preview-container" style="display:none;">
+        <img id="captured-preview" alt="Captured image" />
+      </div>
+    </div>
+    <div class="camera-controls" id="camera-controls">
+      <button class="gallery-btn" id="gallery-btn" title="Choose from gallery">
+        <i class="fa-solid fa-image"></i>
+      </button>
+      <button class="shutter-btn" id="shutter-btn">
+        <div class="shutter-inner"></div>
+      </button>
+      <button class="flip-btn" id="flip-camera-btn" title="Flip camera">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+    </div>
+    <div class="camera-review-controls" id="camera-review-controls" style="display:none;">
+      <button class="retake-btn" id="retake-btn">
+        <i class="fa-solid fa-arrow-rotate-left"></i> Retake
+      </button>
+      <button class="analyze-btn" id="analyze-btn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze
+      </button>
+    </div>
+    <input type="file" id="gallery-input" accept="image/*" style="display:none;" />
+  </div>
+</div>
+
+<!-- ===================== ANALYZING SCREEN ===================== -->
+<div id="analyzing-screen" class="screen">
+  <div class="analyzing-content">
+    <div class="ai-animation">
+      <div class="ai-circle">
+        <div class="ai-ring ring1"></div>
+        <div class="ai-ring ring2"></div>
+        <div class="ai-ring ring3"></div>
+        <div class="ai-center-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+      </div>
+    </div>
+    <h2>Analyzing Your Fridge...</h2>
+    <p>Our AI is identifying ingredients</p>
+    <div class="progress-steps">
+      <div class="step active" id="step1"><i class="fa-solid fa-eye"></i> Scanning image</div>
+      <div class="step" id="step2"><i class="fa-solid fa-brain"></i> Recognizing food items</div>
+      <div class="step" id="step3"><i class="fa-solid fa-list-check"></i> Compiling ingredient list</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== INGREDIENT EDIT SCREEN ===================== -->
+<div id="ingredient-screen" class="screen">
+  <div class="ingredient-header">
+    <button class="back-btn" id="ingredient-back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2>Detected Ingredients</h2>
+    <button class="icon-btn" id="add-ingredient-btn"><i class="fa-solid fa-plus"></i></button>
+  </div>
+
+  <div class="ingredient-photo-thumb" id="ingredient-photo-thumb"></div>
+
+  <div class="ingredient-list-container">
+    <div class="ingredient-stats">
+      <span id="ingredient-count">0 ingredients detected</span>
+    </div>
+    <div class="ingredient-list" id="ingredient-list"></div>
+  </div>
+
+  <!-- Add Ingredient Modal -->
+  <div class="modal-overlay" id="add-modal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Ingredient</h3>
+        <button class="close-btn" id="close-add-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="ingredient-search" placeholder="Search ingredients..." autocomplete="off" />
+      </div>
+      <div class="ingredient-suggestions" id="ingredient-suggestions"></div>
+      <button class="primary-btn" id="add-custom-ingredient">
+        <i class="fa-solid fa-plus"></i> Add Custom Item
+      </button>
+    </div>
+  </div>
+
+  <div class="ingredient-footer">
+    <div class="footer-info">
+      <p>Review and confirm your ingredient list</p>
+    </div>
+    <button class="primary-btn confirm-btn" id="confirm-ingredients-btn">
+      <i class="fa-solid fa-check"></i> Confirm & Find Recipes
+    </button>
+  </div>
+</div>
+
+<!-- ===================== RECIPES SCREEN ===================== -->
+<div id="recipes-screen" class="screen">
+  <div class="recipes-header">
+    <button class="back-btn" id="recipes-back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2>Your Recipes</h2>
+    <button class="icon-btn" id="recipes-settings-btn"><i class="fa-solid fa-sliders"></i></button>
+  </div>
+
+  <div class="recipes-generating" id="recipes-generating">
+    <div class="chef-animation">
+      <div class="chef-hat"><i class="fa-solid fa-hat-chef"></i></div>
+      <div class="cook-dots"><span></span><span></span><span></span></div>
+    </div>
+    <p>Generating recipes from your ingredients...</p>
+  </div>
+
+  <div class="recipes-content" id="recipes-content" style="display:none;">
+    <div class="recipes-summary">
+      <p id="recipes-summary-text">Found recipes you can make!</p>
+    </div>
+
+    <div class="category-tabs">
+      <button class="tab-btn active" data-cat="all">All</button>
+      <button class="tab-btn" data-cat="Breakfast">Breakfast</button>
+      <button class="tab-btn" data-cat="Lunch">Lunch</button>
+      <button class="tab-btn" data-cat="Dinner">Dinner</button>
+      <button class="tab-btn" data-cat="Snacks">Snacks</button>
+      <button class="tab-btn" data-cat="Desserts">Desserts</button>
+    </div>
+
+    <div class="recipes-grid" id="recipes-grid"></div>
+  </div>
+</div>
+
+<!-- ===================== RECIPE DETAIL SCREEN ===================== -->
+<div id="recipe-detail-screen" class="screen">
+  <div class="recipe-detail-hero" id="recipe-detail-hero">
+    <button class="back-btn recipe-back-btn" id="recipe-back-btn">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <div class="recipe-hero-overlay">
+      <div class="recipe-category-badge" id="detail-category"></div>
+      <h2 id="detail-title"></h2>
+      <div class="recipe-meta-row">
+        <span id="detail-time"><i class="fa-regular fa-clock"></i> --</span>
+        <span id="detail-difficulty"><i class="fa-solid fa-signal"></i> --</span>
+        <span id="detail-servings-display"><i class="fa-solid fa-users"></i> 2 servings</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="recipe-detail-body">
+    <!-- Nutrition -->
+    <div class="nutrition-card">
+      <h3>Nutrition per serving</h3>
+      <div class="nutrition-grid">
+        <div class="nutrition-item">
+          <span class="nutrition-value" id="detail-calories">--</span>
+          <span class="nutrition-label">kcal</span>
+        </div>
+        <div class="nutrition-item">
+          <span class="nutrition-value" id="detail-protein">--</span>
+          <span class="nutrition-label">Protein</span>
+        </div>
+        <div class="nutrition-item">
+          <span class="nutrition-value" id="detail-carbs">--</span>
+          <span class="nutrition-label">Carbs</span>
+        </div>
+        <div class="nutrition-item">
+          <span class="nutrition-value" id="detail-fats">--</span>
+          <span class="nutrition-label">Fats</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Servings Scaler -->
+    <div class="servings-scaler">
+      <h3>Servings</h3>
+      <div class="scaler-controls">
+        <button class="scale-btn" id="scale-down"><i class="fa-solid fa-minus"></i></button>
+        <span id="servings-count">2</span>
+        <button class="scale-btn" id="scale-up"><i class="fa-solid fa-plus"></i></button>
+      </div>
+    </div>
+
+    <!-- Ingredients -->
+    <div class="detail-section">
+      <h3>Ingredients</h3>
+      <ul class="ingredients-checklist" id="detail-ingredients"></ul>
+    </div>
+
+    <!-- Missing Optional -->
+    <div class="missing-section" id="missing-section" style="display:none;">
+      <h3><i class="fa-solid fa-triangle-exclamation"></i> Optional Ingredients</h3>
+      <div id="missing-ingredients"></div>
+      <button class="shopping-btn" id="shopping-list-btn">
+        <i class="fa-solid fa-cart-plus"></i> Generate Shopping List
+      </button>
+    </div>
+
+    <!-- Instructions -->
+    <div class="detail-section">
+      <h3>Instructions</h3>
+      <ol class="instructions-list" id="detail-instructions"></ol>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="recipe-actions">
+      <button class="save-recipe-btn" id="save-recipe-btn">
+        <i class="fa-regular fa-bookmark"></i> Save Recipe
+      </button>
+      <button class="share-btn" id="share-recipe-btn">
+        <i class="fa-solid fa-share-nodes"></i> Share
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SAVED RECIPES SCREEN ===================== -->
+<div id="saved-screen" class="screen">
+  <div class="recipes-header">
+    <button class="back-btn" id="saved-back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2>Saved Recipes</h2>
+    <div></div>
+  </div>
+  <div class="saved-content">
+    <div class="empty-saved" id="empty-saved">
+      <i class="fa-solid fa-bookmark"></i>
+      <p>No saved recipes yet</p>
+      <span>Tap the bookmark icon on any recipe to save it</span>
+    </div>
+    <div class="recipes-grid" id="saved-recipes-grid"></div>
+  </div>
+</div>
+
+<!-- ===================== SHOPPING LIST MODAL ===================== -->
+<div class="modal-overlay full-modal" id="shopping-modal" style="display:none;">
+  <div class="modal full-modal-content">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-cart-shopping"></i> Shopping List</h3>
+      <button class="close-btn" id="close-shopping-modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="shopping-list-items"></div>
+    <button class="primary-btn" id="copy-shopping-list">
+      <i class="fa-solid fa-copy"></i> Copy List
+    </button>
+  </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
